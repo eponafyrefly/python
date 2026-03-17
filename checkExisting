@@ -8,9 +8,7 @@ USER_KEY = os.getenv("USER_KEY")
 MODEL_API = "https://granite-3-3-8b-instruct--apicast-production.apps.int.stc.ai.prod.us-east-1.aws.paas.redhat.com:443/v1/chat/completions"
 MODEL_ID = "ibm-granite/granite-3.3-8b-instruct"
 
-import urllib3
-
-# This silences the annoying 'InsecureRequestWarning' if we have to fallback to verify=False
+# This silences the 'InsecureRequestWarning' if we have to fallback to verify=False
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 def call_granite(messages, tools=None):
@@ -46,7 +44,7 @@ def call_granite(messages, tools=None):
     except requests.exceptions.RequestException as e:
         print(f"API Error: {e}")
         return None
-# --- ADD THIS TOOL DEFINITION ---
+# --- TOOL DEFINITION ---
 tools = [
     {
         "type": "function",
@@ -67,7 +65,7 @@ tools = [
     }
 ]
 
-# --- ADD THIS MOCK JIRA FUNCTION ---
+# --- MOCK JIRA FUNCTION ---
 # (Replace this later with a real requests call to Jira)
 def search_jira(jql):
     print(f"\n[SYSTEM] Agent is searching Jira with: {jql}")
@@ -110,10 +108,10 @@ def run_agent():
                 args = json.loads(tool_call["function"]["arguments"])
                 jql = args.get("jql")
             
-                # Execute the "Hand" (The Tool)
+                # Execute Tool
                 results = search_jira(jql)
             
-                # Feed the "Observation" back to the AI
+                # Feed the Observation back to the AI
                 history.append(message) # Add the assistant's request to history
                 history.append({
                     "role": "tool",
